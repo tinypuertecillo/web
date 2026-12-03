@@ -16,7 +16,7 @@ const manrope = Manrope({
 const SITE_URL = "https://tinypuertecillo.cl";
 const SITE_TITLE = "Cabañas en Puertecillo | Arriendo de Tiny House en Navidad";
 const SITE_DESCRIPTION =
-  "Cabañas Tiny House en arriendo en Puertecillo, Navidad: terraza privada de 21 m², bosque y a 15 min de la playa y el surf. Reserva por Airbnb o WhatsApp.";
+  "Cabañas Tiny House en arriendo en Puertecillo, Navidad: terraza privada, bosque y a 15 min de la playa y el surf. Reserva por Airbnb, Booking o WhatsApp.";
 const OG_IMAGE = `${SITE_URL}/hero/foto_01.jpg`;
 
 export const metadata: Metadata = {

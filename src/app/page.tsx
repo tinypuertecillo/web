@@ -542,7 +542,7 @@ const PREGUNTAS_FRECUENTES = [
   },
   {
     q: '¿Cómo reservo una cabaña?',
-    a: 'Puedes reservar en esta misma web, por Airbnb o escribiéndonos por WhatsApp.',
+    a: 'Puedes reservar en esta misma web, por Airbnb, por Booking.com o escribiéndonos por WhatsApp.',
   },
 ];
 
