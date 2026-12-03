@@ -1,6 +1,6 @@
 import React from 'react';
 import { InstagramIcon, TikTokIcon, FacebookIcon } from './icons';
-import { AIRBNB_URL, BOOKING_URL, INSTAGRAM_URL, TIKTOK_URL, FACEBOOK_URL } from '@/lib/links';
+import { AIRBNB_URL, INSTAGRAM_URL, TIKTOK_URL, FACEBOOK_URL } from '@/lib/links';
 
 const EXT = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
@@ -14,9 +14,6 @@ export const PlatformLogos = ({ size = 'md' }: { size?: 'sm' | 'md' }) => {
     <>
       <a href={AIRBNB_URL} {...EXT} aria-label="Reservar en Airbnb" className={`${card} bg-white border border-black/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.97] transition-all inline-flex items-center justify-center`}>
         <img src="/logo/airbnb.svg" alt="Airbnb" className={`${img} w-auto`} loading="lazy" decoding="async" />
-      </a>
-      <a href={BOOKING_URL} {...EXT} aria-label="Reservar en Booking.com" className={`${card} bg-white border border-black/10 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.97] transition-all inline-flex items-center justify-center`}>
-        <img src="/logo/booking.svg" alt="Booking.com" className={`${size === 'sm' ? 'h-4' : 'h-6'} w-auto`} loading="lazy" decoding="async" />
       </a>
     </>
   );

@@ -515,6 +515,37 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
   );
 };
 
+const PREGUNTAS_FRECUENTES = [
+  {
+    q: '¿Cómo llegar a las Tiny Houses en Puertecillo desde Santiago?',
+    a: 'Desde Santiago son unas 3 horas, pasando por Litueche, un buen lugar para abastecerse antes de llegar. Estamos en el Condominio Los Pimientos, Camino a Tumán, Puertecillo, comuna de Navidad.',
+  },
+  {
+    q: '¿Dónde puedo abastecerme cerca de las cabañas?',
+    a: 'Lo mejor es abastecerse en Litueche antes de llegar. Una vez en la zona, el lugar más cercano es Pupuya, además de los pequeños negocios típicos de una zona rural.',
+  },
+  {
+    q: '¿A qué hora es el check-in y el check-out?',
+    a: 'El check-in es a las 15:00 hrs y el check-out a las 12:00 hrs.',
+  },
+  {
+    q: '¿Se aceptan mascotas?',
+    a: 'Sí, se aceptan mascotas previa consulta. Escríbenos por WhatsApp antes de reservar.',
+  },
+  {
+    q: '¿Hay señal de celular e internet?',
+    a: 'Sí, hay señal de internet para celulares.',
+  },
+  {
+    q: '¿A qué distancia está la playa de Puertecillo?',
+    a: 'A 15 minutos de la playa y de las mejores olas de la zona.',
+  },
+  {
+    q: '¿Cómo reservo una cabaña?',
+    a: 'Puedes reservar en esta misma web, por Airbnb o escribiéndonos por WhatsApp.',
+  },
+];
+
 export default function Home() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -737,6 +768,43 @@ export default function Home() {
               ))}
             </div>
           </div>
+        </section>
+        {/* Cómo llegar y preguntas frecuentes */}
+        <section id="como-llegar" className="py-24 px-8 bg-[#f9f3ea] dark:bg-[#1d1b16]/40">
+          <div className="max-w-4xl mx-auto">
+            <h2 className="font-serif text-primary text-4xl md:text-6xl leading-tight tracking-tight mb-6">
+              Cómo llegar a las cabañas en Puertecillo
+            </h2>
+            <p className="font-sans text-on-surface-variant text-lg md:text-xl leading-relaxed mb-12">
+              Estamos a unas 3 horas de Santiago, pasando por Litueche, un buen lugar para abastecerte antes de llegar. Ya en la zona, lo más cercano es Pupuya, además de los pequeños negocios típicos del campo.
+            </p>
+            <h3 className="font-serif text-primary text-2xl md:text-3xl mb-6">Preguntas frecuentes</h3>
+            <div className="divide-y divide-outline-variant/30 border-y border-outline-variant/30">
+              {PREGUNTAS_FRECUENTES.map((f) => (
+                <details key={f.q} className="group py-4">
+                  <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-sans text-on-surface text-lg font-medium">
+                    {f.q}
+                    <span aria-hidden className="text-secondary transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="font-sans text-on-surface-variant text-base md:text-lg leading-relaxed mt-3">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: PREGUNTAS_FRECUENTES.map((f) => ({
+                  '@type': 'Question',
+                  name: f.q,
+                  acceptedAnswer: { '@type': 'Answer', text: f.a },
+                })),
+              }),
+            }}
+          />
         </section>
       </main>
 
