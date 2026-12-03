@@ -14,9 +14,9 @@ const manrope = Manrope({
 });
 
 const SITE_URL = "https://tinypuertecillo.cl";
-const SITE_TITLE = "Tiny House Puertecillo | Arriendo entre el bosque y el mar";
+const SITE_TITLE = "Cabañas en Puertecillo | Arriendo de Tiny House en Navidad";
 const SITE_DESCRIPTION =
-  "Arrienda tu Tiny House de diseño en Puertecillo, Navidad, a 15 min de la playa y el surf. Terraza privada, bosque y mar. Reserva por Airbnb o WhatsApp.";
+  "Cabañas Tiny House en arriendo en Puertecillo, Navidad: terraza privada de 21 m², bosque y a 15 min de la playa y el surf. Reserva por Airbnb o WhatsApp.";
 const OG_IMAGE = `${SITE_URL}/hero/foto_01.jpg`;
 
 export const metadata: Metadata = {
@@ -86,7 +86,6 @@ const jsonLd = {
   sameAs: [
     "https://www.instagram.com/tinypuertecillo.cl/",
     "https://www.airbnb.cl/rooms/1702295511791817167",
-    "https://www.booking.com/hotel/cl/tiny-puertecillo-entre-el-bosque-y-el-mar.es.html",
     "https://www.tiktok.com/@tinypuertecillo",
     "https://www.facebook.com/profile.php?id=61594948202188",
   ],
@@ -104,6 +103,9 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preload" as="image" href="/hero/foto_01.webp" type="image/webp" fetchPriority="high" />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
         <script
           type="application/ld+json"

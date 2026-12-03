@@ -2,7 +2,7 @@
   "hero": {
     "title1": "EL EQUILIBRIO PERFECTO ENTRE EL BOSQUE Y EL MAR.",
     "paragraph1": "Descubre nuestras exclusivas Tiny Houses en Camino a Tumán, Puertecillo. Un refugio privado dentro de un condominio seguro con plazas y senderos para recorrer en bicicleta, a solo 15 minutos de las mejores olas de la costa.",
-    "background_image": "/hero/foto_01.jpg",
+    "background_image": "/hero/foto_01.webp",
     "cta_text": "Reservar",
     "cta_link": "#reservas",
     "text_align_h": "left",
@@ -11,9 +11,9 @@
     "paragraphSize": "1.4rem"
   },
   "introduction": {
-    "label": "Tiny Houses en Puertecillo",
-    "title": "Tu Tiny House en Puertecillo",
-    "paragraph": "Tiny Puertecillo es un condominio de Tiny Houses en arriendo en Puertecillo, Navidad (Región de O'Higgins), a 15 minutos de la playa y las mejores olas de la zona. Cada Tiny House de 35 m² tiene una terraza privada de 21 m², está pensada para desconectar entre el bosque y el mar, y se reserva fácil por Airbnb o WhatsApp."
+    "label": "Cabañas Tiny House en Puertecillo",
+    "title": "Tu cabaña Tiny House en Puertecillo",
+    "paragraph": "Tiny Puertecillo es un condominio de cabañas Tiny House en arriendo en Puertecillo, Navidad (Región de O'Higgins), a 15 minutos de la playa y las mejores olas de la zona. Cada Tiny House de 35 m² tiene una terraza privada de 21 m², está pensada para desconectar entre el bosque y el mar, y se reserva fácil por Airbnb o WhatsApp."
   },
   "sections": [
     {
