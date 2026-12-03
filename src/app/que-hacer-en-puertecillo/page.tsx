@@ -56,7 +56,7 @@ export default function QueHacerEnPuertecillo() {
   return (
     <>
       <SiteHeader />
-      <main className="flex-grow bg-[#f9f3ea] dark:bg-[#1d1b16]/40">
+      <main className="flex-grow bg-[#f9f3ea]">
         <article className="max-w-4xl mx-auto px-8 py-20">
           <h1 className="font-serif text-primary text-4xl md:text-6xl leading-tight tracking-tight mb-6">
             Qué hacer en Puertecillo
@@ -76,7 +76,7 @@ export default function QueHacerEnPuertecillo() {
           <h2 className="font-serif text-primary text-3xl md:text-4xl mb-6">Miradores, playas y paseos cerca de las cabañas</h2>
           <div className="grid gap-8 md:grid-cols-2 mb-12">
             {LUGARES.map((l) => (
-              <section key={l.nombre} className="rounded-2xl overflow-hidden bg-[#f3ede4] dark:bg-[#163428]/40">
+              <section key={l.nombre} className="rounded-2xl overflow-hidden bg-[#f3ede4]">
                 <img
                   src={l.foto}
                   alt={`${l.nombre}, cerca de Puertecillo`}
