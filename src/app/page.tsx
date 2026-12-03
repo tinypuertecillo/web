@@ -68,7 +68,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
           {block.label && (
             <div className="px-5 pt-4 pb-3 flex items-center justify-between">
               <span className="text-secondary font-label font-bold tracking-widest text-xs uppercase">{block.label}</span>
-              <span className="font-label text-xs opacity-50">{images.length} fotos</span>
+              <span className="font-label text-xs opacity-75">{images.length} fotos</span>
             </div>
           )}
           <div
@@ -83,7 +83,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
                 className="relative shrink-0 snap-start overflow-hidden rounded-2xl"
                 style={{ width: '78%', aspectRatio: '4 / 5' }}
               >
-                <img src={src} alt={`${block.label || 'Galería'} ${i + 1}`} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                <img width={1200} height={900} src={src} alt={`${block.label || 'Galería'} ${i + 1}`} className="w-full h-full object-cover" loading="lazy" decoding="async" />
               </button>
             ))}
             <div className="shrink-0 w-2" />
@@ -104,7 +104,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
           {block.label && (
             <div className="px-5 pt-4 pb-3 flex items-center justify-between">
               <span className="text-secondary font-label font-bold tracking-widest text-xs uppercase">{block.label}</span>
-              <span className="font-label text-xs opacity-50">{images.length} fotos</span>
+              <span className="font-label text-xs opacity-75">{images.length} fotos</span>
             </div>
           )}
           <div className="px-5 pb-5">
@@ -114,7 +114,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
               className="w-full overflow-hidden rounded-2xl block mb-3"
               style={{ aspectRatio: '16 / 10' }}
             >
-              <img src={images[0]} alt={block.label || 'Interior'} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+              <img width={1200} height={900} src={images[0]} alt={block.label || 'Interior'} className="w-full h-full object-cover" loading="lazy" decoding="async" />
             </button>
             {mosaicSmall.length > 0 && (
               <div className="grid grid-cols-4 gap-2">
@@ -128,7 +128,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
                       className="relative overflow-hidden rounded-lg"
                       style={{ aspectRatio: '1 / 1' }}
                     >
-                      <img src={src} alt={`${block.label || 'Interior'} ${i + 2}`} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                      <img width={1200} height={900} src={src} alt={`${block.label || 'Interior'} ${i + 2}`} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                       {isLast && (
                         <div className="absolute inset-0 bg-black/55 flex items-center justify-center">
                           <span className="text-white font-label font-semibold text-sm">+{mosaicRemaining}</span>
@@ -158,7 +158,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
       >
         {(isImage || isBoth) && images[0] && (
           <div className="w-full" style={{ aspectRatio: '4 / 3' }}>
-            <img
+            <img width={1200} height={900}
               src={images[0]}
               alt={block.label}
               className="w-full h-full object-cover"
@@ -316,7 +316,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
                     onClick={() => onOpenGallery && onOpenGallery(images, i)}
                     className="relative flex-1 h-full overflow-hidden rounded-2xl group/mosaic"
                   >
-                    <img
+                    <img width={1200} height={900}
                       src={src}
                       alt={`${block.label || 'Terraza'} ${i + 1}`}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover/mosaic:scale-105"
@@ -338,7 +338,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
                         onClick={() => onOpenGallery && onOpenGallery(images, realIndex)}
                         className="relative flex-1 h-full overflow-hidden rounded-xl group/mosaic"
                       >
-                        <img
+                        <img width={1200} height={900}
                           src={src}
                           alt={`${block.label || 'Terraza'} ${realIndex + 1}`}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover/mosaic:scale-105"
@@ -363,7 +363,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
                 onClick={() => onOpenGallery && onOpenGallery(images, 0)}
                 className="relative flex-[1.1] h-full overflow-hidden rounded-2xl group/mosaic"
               >
-                <img
+                <img width={1200} height={900}
                   src={images[0]}
                   alt={block.label || 'Interior'}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover/mosaic:scale-105"
@@ -382,7 +382,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
                         onClick={() => onOpenGallery && onOpenGallery(images, i + 1)}
                         className="relative overflow-hidden rounded-xl group/mosaic"
                       >
-                        <img
+                        <img width={1200} height={900}
                           src={src}
                           alt={`${block.label || 'Interior'} ${i + 2}`}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover/mosaic:scale-105"
@@ -407,7 +407,7 @@ const BentoBlock = ({ block, previewMode, onOpenGallery }: { block: any; preview
       {/* Image rendering */}
       {(isImage || isBoth) && images[0] && (
         <div className="absolute inset-0 w-full h-full overflow-hidden z-0">
-          <img
+          <img width={1200} height={900}
             src={images[0]}
             alt={block.label}
             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -684,7 +684,7 @@ export default function Home() {
         {heroContent && !heroContent.hidden && (
           <section className="relative min-h-screen flex items-end pt-28 pb-24 px-8 overflow-hidden">
             <div className="absolute inset-0 z-0">
-              <img
+              <img width={1200} height={900}
                 alt="Tiny Puertecillo Hero"
                 className="w-full h-full object-cover"
                 fetchPriority="high"
@@ -778,6 +778,9 @@ export default function Home() {
             <p className="font-sans text-on-surface-variant text-lg md:text-xl leading-relaxed mb-12">
               Estamos a unas 3 horas de Santiago, pasando por Litueche, un buen lugar para abastecerte antes de llegar. Ya en la zona, lo más cercano es Pupuya, además de los pequeños negocios típicos del campo.
             </p>
+            <p className="font-sans text-on-surface-variant text-base md:text-lg leading-relaxed mb-12">
+              ¿Buscas panoramas? Mira <a className="underline text-primary" href="/que-hacer-en-puertecillo">qué hacer en Puertecillo</a>: surf, miradores y playas cerca de las cabañas.
+            </p>
             <h3 className="font-serif text-primary text-2xl md:text-3xl mb-6">Preguntas frecuentes</h3>
             <div className="divide-y divide-outline-variant/30 border-y border-outline-variant/30">
               {PREGUNTAS_FRECUENTES.map((f) => (
@@ -837,15 +840,16 @@ export default function Home() {
             </div>
           </div>
           <div className="flex flex-col items-center md:items-start gap-4">
-            <p className="font-label text-xs uppercase tracking-widest text-[#964828] font-bold">Navegación</p>
+            <p className="font-label text-xs uppercase tracking-widest text-[#964828] dark:text-[#e8b79e] font-bold">Navegación</p>
             <div className="flex flex-col items-center md:items-start gap-3">
               <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="#">Inicio</a>
               <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="#lienzo">Las Tiny</a>
               <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="#contacto">Contacto</a>
+              <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="/que-hacer-en-puertecillo">Qué hacer en Puertecillo</a>
             </div>
           </div>
           <div className="flex flex-col items-center md:items-start gap-4">
-            <p className="font-label text-xs uppercase tracking-widest text-[#964828] font-bold">Legal &amp; Social</p>
+            <p className="font-label text-xs uppercase tracking-widest text-[#964828] dark:text-[#e8b79e] font-bold">Legal &amp; Social</p>
             <div className="flex flex-col items-center md:items-start gap-3">
               <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="#">Privacidad</a>
               <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="#">Términos</a>
@@ -868,13 +872,13 @@ export default function Home() {
           </div>
         </div>
         <div className="relative max-w-7xl mx-auto w-full mt-14 pt-6 border-t border-[#1d1b16]/10 dark:border-[#f9f3ea]/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-50 uppercase">
+          <p className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-70 uppercase">
             © 2026 Tiny Puertecillo SpA
           </p>
-          <p className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-50 uppercase">
+          <p className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-70 uppercase">
             Refugios de arquitectura · Puertecillo, Chile
           </p>
-                    <a href="/admin" className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-30 hover:opacity-70 transition-opacity uppercase">Admin</a>
+                    <a href="/admin" className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-60 hover:opacity-90 transition-opacity uppercase">Admin</a>
         </div>
       </footer>
 

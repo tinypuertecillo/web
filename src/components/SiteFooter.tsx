@@ -29,16 +29,17 @@ export default function SiteFooter() {
           </div>
         </div>
         <div className="flex flex-col items-center md:items-start gap-4">
-          <p className="font-label text-xs uppercase tracking-widest text-[#964828] font-bold">Navegación</p>
+          <p className="font-label text-xs uppercase tracking-widest text-[#964828] dark:text-[#e8b79e] font-bold">Navegación</p>
           <div className="flex flex-col items-center md:items-start gap-3">
             <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="/">Inicio</a>
             <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="/#lienzo">Las Tiny</a>
             <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="/reservar">Reservar</a>
             <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="/#contacto">Contacto</a>
+            <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="/que-hacer-en-puertecillo">Qué hacer en Puertecillo</a>
           </div>
         </div>
         <div className="flex flex-col items-center md:items-start gap-4">
-          <p className="font-label text-xs uppercase tracking-widest text-[#964828] font-bold">Legal &amp; Social</p>
+          <p className="font-label text-xs uppercase tracking-widest text-[#964828] dark:text-[#e8b79e] font-bold">Legal &amp; Social</p>
           <div className="flex flex-col items-center md:items-start gap-3">
             <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="/">Privacidad</a>
             <a className="text-[#1d1b16] dark:text-[#f9f3ea] opacity-75 hover:opacity-100 hover:text-[#964828] dark:hover:text-[#fff9ef] transition-all font-label text-sm" href="/">Términos</a>
@@ -61,13 +62,13 @@ export default function SiteFooter() {
         </div>
       </div>
       <div className="relative max-w-7xl mx-auto w-full mt-14 pt-6 border-t border-[#1d1b16]/10 dark:border-[#f9f3ea]/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-50 uppercase">
+        <p className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-70 uppercase">
           © 2026 Tiny Puertecillo SpA
         </p>
-        <p className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-50 uppercase">
+        <p className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-70 uppercase">
           Architectural Retreats · Puertecillo, Chile
         </p>
-                <a href="/admin" className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-30 hover:opacity-70 transition-opacity uppercase">Admin</a>
+                <a href="/admin" className="text-xs font-label tracking-widest text-[#1d1b16] dark:text-[#f9f3ea] opacity-60 hover:opacity-90 transition-opacity uppercase">Admin</a>
       </div>
     </footer>
       );

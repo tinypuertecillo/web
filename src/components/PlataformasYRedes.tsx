@@ -45,13 +45,13 @@ export default function PlataformasYRedes() {
   return (
     <div className="mt-8 w-full flex flex-col items-center gap-7 pointer-events-auto">
       <div className="flex flex-col items-center gap-3">
-        <p className="font-label text-xs uppercase tracking-widest font-bold opacity-60">También nos encuentras en</p>
+        <p className="font-label text-xs uppercase tracking-widest font-bold opacity-75">También nos encuentras en</p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <PlatformLogos />
         </div>
       </div>
       <div className="flex flex-col items-center gap-3">
-        <p className="font-label text-xs uppercase tracking-widest font-bold opacity-60">Síguenos</p>
+        <p className="font-label text-xs uppercase tracking-widest font-bold opacity-75">Síguenos</p>
         <div className="flex items-center justify-center gap-4">
           <SocialLogos />
         </div>
