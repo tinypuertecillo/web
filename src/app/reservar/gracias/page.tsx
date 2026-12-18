@@ -1,6 +1,7 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
+import { trackPixel } from '@/lib/metaPixel';
 import { useSearchParams } from 'next/navigation';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
@@ -10,6 +11,16 @@ function GraciasContent() {
     const estado = params.get('estado');
     const pagada = estado === 'pagada';
     const rechazada = estado === 'rechazada';
+
+    useEffect(() => {
+        if (!pagada) return;
+        let total = 0;
+        try {
+            total = Number(sessionStorage.getItem('tp_total_reserva')) || 0;
+            sessionStorage.removeItem('tp_total_reserva');
+        } catch {}
+        trackPixel('Purchase', total > 0 ? { value: total, currency: 'CLP' } : { currency: 'CLP' });
+    }, [pagada]);
 
   return (
         <div className="min-h-screen bg-surface text-on-surface font-sans flex flex-col">

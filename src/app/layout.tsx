@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Serif, Manrope } from "next/font/google";
 import "./globals.css";
+import MetaPixel from "@/components/MetaPixel";
 
 const notoSerif = Noto_Serif({
   variable: "--font-noto-serif",
@@ -117,6 +118,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-surface text-on-surface" suppressHydrationWarning>
+        <MetaPixel />
         {children}
       </body>
     </html>

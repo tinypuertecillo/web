@@ -1,5 +1,7 @@
 'use client';
 
+import { trackPixel } from '@/lib/metaPixel';
+
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
@@ -356,6 +358,8 @@ export default function ReservarPage() {
         setSubmitting(false);
         return;
       }
+      trackPixel('InitiateCheckout', { value: total, currency: 'CLP', num_items: nights });
+      try { sessionStorage.setItem('tp_total_reserva', String(total)); } catch {}
       window.location.href = data.redirectUrl;
     } catch {
       setSubmitError('No pudimos conectar con el sistema de pago. Intenta nuevamente.');
