@@ -10,6 +10,7 @@ Responder en español de Chile, corto y simple. Nada se publica ni se sube a una
 ## 0. Antes de escribir una sola línea
 - Preguntar si el video es **de marca o de dolor** (regla de Cerebro, `_cerebro/recursos-compartidos/videos-dolor-y-marca.md`).
 - Leer la planilla de estrategia: `H:\Mi unidad\Redes Sociales\Informes\Planilla_Estrategia_Redes_Tiny_<fecha>.xlsx`, hojas **Estrategia** y **Hashtags** (se abre con `python -I -c "import openpyxl..."`). De ahí salen los pilares, las reglas de texto y los hashtags medidos.
+- **Nada de alcohol en pantalla ni en el texto.** TikTok eliminó el video del 29-12-2026 y le dio a la cuenta su **primera advertencia** porque la pareja aparecía con copas de vino. No van copas de vino, cerveza ni tragos en **ninguna** imagen ni en **ningún** clip, aunque solo se vean de fondo o en una sola toma: basta un fotograma para que lo bajen. Reemplazar por tazas de café o té, jugo o agua con limón. Tampoco mencionar vino ni "una copa" en el `texto.txt` ni en los hashtags.
 - Usar **solo las imágenes que mandó Mario**. Si manda una foto de referencia lejana (por ejemplo una toma de dron), sirve para describirle el lugar a Gemini, no como primer fotograma.
 
 ## 1. Guion calzado a los segundos
@@ -94,4 +95,5 @@ Cada una con el `.mp4` y `texto.txt` (UTF-8 **con BOM**, `Out-File -Encoding utf
 - No publicar en TikTok, Instagram ni Facebook. Solo dejar el material listo en el Drive.
 - No gastar créditos de Flow sin avisar cuántos quedan y para qué.
 - No inventar lugares, distancias ni servicios que la Tiny no tiene.
+- No mostrar ni nombrar alcohol (ver el punto del paso 0): TikTok lo castiga con eliminación y advertencia a la cuenta.
 - Claude no escucha audio: decirlo siempre al entregar y pedir que Mario revise acento y lipsync.
