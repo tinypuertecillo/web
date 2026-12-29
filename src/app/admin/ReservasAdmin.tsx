@@ -6,11 +6,12 @@ import type { DatosPanel } from './useDatosPanel';
 import { Cabecera, Chip, fmtCLP } from './ui';
 
 type Situacion = 'pagada' | 'pendiente' | 'sin_pagar' | 'rechazada';
-type Filtro = 'todas' | 'otros' | Situacion;
+type Filtro = 'reservas' | 'web' | 'otros' | 'intentos';
 
 // Una fila de la lista: reserva hecha en la web, o reserva manual (Airbnb, Booking, otro) que se ingresó en Calendario.
 type Fila = {
   id: string;
+  ids: string[]; // registros que reúne la fila: uno, o todos los intentos de la misma persona por las mismas fechas
   origen: 'web' | 'manual';
   cabana_id: string;
   fecha_inicio: string;
@@ -26,6 +27,7 @@ type Fila = {
   raw: Bloqueo | null;
   sit: Situacion | null;
   web: ReservaPanel | null;
+  despues: string | null; // si quien no terminó el pago igual reservó, por dónde lo hizo
 };
 
 const DIA = 86400000;
@@ -37,14 +39,35 @@ const ETIQUETA: Record<Situacion, { texto: string; clase: string }> = {
   rechazada: { texto: 'Rechazada', clase: 'bad' },
 };
 
-const FILTROS: { id: Filtro; titulo: string }[] = [
-  { id: 'pagada', titulo: 'Pagadas' },
-  { id: 'pendiente', titulo: 'Pagando ahora' },
-  { id: 'sin_pagar', titulo: 'No se pagaron' },
-  { id: 'rechazada', titulo: 'Rechazadas' },
-  { id: 'otros', titulo: 'Airbnb, Booking y otros' },
-  { id: 'todas', titulo: 'Todas' },
+const FILTROS: { id: Filtro; titulo: string; ayuda: string; vacio: string }[] = [
+  { id: 'reservas', titulo: 'Reservas', ayuda: 'Solo las confirmadas: pagadas en la web, Airbnb, Booking y otros canales.', vacio: 'Todavía no hay reservas confirmadas.' },
+  { id: 'web', titulo: 'Pagadas en la web', ayuda: 'Reservas hechas y pagadas en tu página.', vacio: 'Todavía no hay reservas pagadas en la web.' },
+  { id: 'otros', titulo: 'Airbnb, Booking y otros', ayuda: 'Las que ingresaste en Calendario.', vacio: 'No hay reservas de otros canales.' },
+  { id: 'intentos', titulo: 'Intentos sin pagar', ayuda: 'No son reservas: personas que empezaron a pagar en la web y no terminaron. No ocupan fechas.', vacio: 'No hay intentos sin pagar.' },
 ];
+
+const esIntento = (x: Fila) => x.origen === 'web' && x.sit !== 'pagada';
+const celular = (t: string | null) => (t ?? '').replace(/\D/g, '').slice(-9);
+const correo = (e: string | null) => (e ?? '').trim().toLowerCase();
+const mismaPersona = (a: Fila, b: Fila) =>
+  (!!celular(a.tel) && celular(a.tel) === celular(b.tel)) || (!!correo(a.email) && correo(a.email) === correo(b.email));
+
+// Junta en una fila los intentos de la misma persona por la misma Tiny y fechas (queda el más reciente),
+// y marca si esa persona terminó reservando por algún canal en esas fechas.
+function agruparIntentos(intentos: Fila[], confirmadas: Fila[]): Fila[] {
+  const recientes = [...intentos].sort((a, b) => (b.web?.created_at ?? '').localeCompare(a.web?.created_at ?? ''));
+  const grupos: Fila[] = [];
+  for (const x of recientes) {
+    const g = grupos.find((y) => y.cabana_id === x.cabana_id && y.fecha_inicio === x.fecha_inicio && y.fecha_fin === x.fecha_fin && mismaPersona(x, y));
+    if (g) {
+      g.ids.push(x.id);
+      continue;
+    }
+    const final = confirmadas.find((c) => mismaPersona(c, x) && c.fecha_inicio < x.fecha_fin && c.fecha_fin > x.fecha_inicio);
+    grupos.push({ ...x, ids: [x.id], despues: final ? (final.origen === 'web' ? 'la web' : etiquetaCanal(final.canal)) : null });
+  }
+  return grupos;
+}
 
 const fmtCreada = (iso: string) => {
   const d = new Date(iso);
@@ -78,43 +101,35 @@ function situacion(r: ReservaPanel, vigenteDesde: string): Situacion {
 
 const nochesEntre = (a: string, b: string) => Math.max(1, Math.round((msDe(b) - msDe(a)) / DIA));
 
-// Todas las reservas: las pagadas en la web y las que se ingresaron a mano (Airbnb, Booking u otro).
+// Reservas confirmadas (pagadas en la web o ingresadas a mano) y, aparte, los intentos de pago que no terminaron.
 export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
   const { reservas, bloqueos, vigenteDesde, retencionMinutos } = datos;
-  const [filtro, setFiltro] = useState<Filtro>('todas');
+  const [filtro, setFiltro] = useState<Filtro>('reservas');
   const [elegidaId, setElegidaId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [editando, setEditando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [f, setF] = useState({ cabana: 'naciente' as CabanaId, desde: '', hasta: '', canal: 'airbnb', nombre: '', tel: '', email: '', notas: '', adultos: '', ninos: '', bebes: '', mascotas: '', valor: '' });
 
-  const filas = useMemo<Fila[]>(() => {
+  const listas = useMemo<Record<Filtro, Fila[]>>(() => {
     const web: Fila[] = reservas.map((r) => ({
-      id: r.id, origen: 'web', cabana_id: r.cabana_id, fecha_inicio: r.fecha_inicio, fecha_fin: r.fecha_fin, noches: r.noches,
-      nombre: r.huesped_nombre, tel: r.huesped_telefono, email: r.huesped_email, canal: 'web', notas: null, pers: personas(r), total: r.precio_total, raw: null, sit: situacion(r, vigenteDesde), web: r,
+      id: r.id, ids: [r.id], origen: 'web', cabana_id: r.cabana_id, fecha_inicio: r.fecha_inicio, fecha_fin: r.fecha_fin, noches: r.noches,
+      nombre: r.huesped_nombre, tel: r.huesped_telefono, email: r.huesped_email, canal: 'web', notas: null, pers: personas(r), total: r.precio_total, raw: null, sit: situacion(r, vigenteDesde), web: r, despues: null,
     }));
     // Los bloqueos de canal "web" son el calendario de una reserva pagada: ya aparecen arriba
     const manual: Fila[] = bloqueos.filter((b: Bloqueo) => b.canal !== 'web').map((b) => ({
-      id: b.id, origen: 'manual', cabana_id: b.cabana_id, fecha_inicio: b.fecha_inicio, fecha_fin: b.fecha_fin, noches: nochesEntre(b.fecha_inicio, b.fecha_fin),
-      nombre: b.huesped_nombre, tel: b.huesped_telefono, email: b.huesped_email, canal: b.canal, notas: b.notas, pers: personasManual(b), total: b.precio_total ?? null, raw: b, sit: null, web: null,
+      id: b.id, ids: [b.id], origen: 'manual', cabana_id: b.cabana_id, fecha_inicio: b.fecha_inicio, fecha_fin: b.fecha_fin, noches: nochesEntre(b.fecha_inicio, b.fecha_fin),
+      nombre: b.huesped_nombre, tel: b.huesped_telefono, email: b.huesped_email, canal: b.canal, notas: b.notas, pers: personasManual(b), total: b.precio_total ?? null, raw: b, sit: null, web: null, despues: null,
     }));
-    return [...web, ...manual].sort((a, b) => (a.fecha_inicio < b.fecha_inicio ? 1 : a.fecha_inicio > b.fecha_inicio ? -1 : 0));
+    const porFecha = (a: Fila, b: Fila) => b.fecha_inicio.localeCompare(a.fecha_inicio);
+    const pagadas = web.filter((x) => !esIntento(x)).sort(porFecha);
+    const otros = manual.sort(porFecha);
+    const confirmadas = [...pagadas, ...otros].sort(porFecha);
+    return { reservas: confirmadas, web: pagadas, otros, intentos: agruparIntentos(web.filter(esIntento), confirmadas) };
   }, [reservas, bloqueos, vigenteDesde]);
 
-  const conteo = useMemo(() => {
-    const c: Record<Filtro, number> = { todas: filas.length, otros: 0, pagada: 0, pendiente: 0, sin_pagar: 0, rechazada: 0 };
-    for (const x of filas) {
-      if (x.origen === 'manual') c.otros += 1;
-      else if (x.sit) c[x.sit] += 1;
-    }
-    return c;
-  }, [filas]);
-
-  const lista = useMemo(() => {
-    if (filtro === 'todas') return filas;
-    if (filtro === 'otros') return filas.filter((x) => x.origen === 'manual');
-    return filas.filter((x) => x.sit === filtro);
-  }, [filas, filtro]);
+  const vista = FILTROS.find((fl) => fl.id === filtro) ?? FILTROS[0];
+  const lista = listas[filtro];
   const elegida = lista.find((x) => x.id === elegidaId) ?? lista[0] ?? null;
   const est = elegida?.sit ? ETIQUETA[elegida.sit] : null;
   const enCurso = elegida?.sit === 'pendiente';
@@ -143,13 +158,15 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
     setMsg(null);
     try {
       const esManual = x.origen === 'manual';
-      const res = await fetch(esManual ? '/api/admin/bloqueos' : '/api/admin/reservas', {
+      const enviar = (id: string) => fetch(esManual ? '/api/admin/bloqueos' : '/api/admin/reservas', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(esManual
-          ? { id: x.id, cabanaId: f.cabana, fechaInicio: f.desde, fechaFin: f.hasta, canal: f.canal, huespedNombre: f.nombre, huespedTelefono: f.tel, huespedEmail: f.email, notas: f.notas, adultos: f.adultos, ninos: f.ninos, bebes: f.bebes, mascotas: f.mascotas, precioTotal: f.valor }
-          : { id: x.id, huespedNombre: f.nombre, huespedTelefono: f.tel, huespedEmail: f.email }),
+          ? { id, cabanaId: f.cabana, fechaInicio: f.desde, fechaFin: f.hasta, canal: f.canal, huespedNombre: f.nombre, huespedTelefono: f.tel, huespedEmail: f.email, notas: f.notas, adultos: f.adultos, ninos: f.ninos, bebes: f.bebes, mascotas: f.mascotas, precioTotal: f.valor }
+          : { id, huespedNombre: f.nombre, huespedTelefono: f.tel, huespedEmail: f.email }),
       });
+      let res = await enviar(x.ids[0]);
+      for (const id of x.ids.slice(1)) if (res.ok) res = await enviar(id);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setMsg({ ok: false, text: data.error || 'No se pudo guardar el cambio.' });
@@ -169,18 +186,22 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
     const pagada = x.sit === 'pagada';
     const pregunta = pagada
       ? `La reserva de ${quien} está PAGADA. Si la eliminas se borra del registro y sus fechas quedan libres, pero el pago no se devuelve solo. Esto no se puede deshacer. ¿Eliminarla?`
-      : `¿Eliminar la reserva de ${quien}? Sus fechas quedarán libres. Esto no se puede deshacer.`;
+      : esIntento(x)
+        ? `¿Eliminar ${x.ids.length === 1 ? 'el intento' : `los ${x.ids.length} intentos`} sin pagar de ${quien}? Esto no se puede deshacer.`
+        : `¿Eliminar la reserva de ${quien}? Sus fechas quedarán libres. Esto no se puede deshacer.`;
     if (!confirm(pregunta)) return;
     setMsg(null);
     try {
-      const url = x.origen === 'manual' ? `/api/admin/bloqueos?id=${encodeURIComponent(x.id)}` : `/api/admin/reservas?id=${encodeURIComponent(x.id)}${pagada ? '&confirmarPagada=1' : ''}`;
-      const res = await fetch(url, { method: 'DELETE' });
+      const borrar = (id: string) => fetch(x.origen === 'manual' ? `/api/admin/bloqueos?id=${encodeURIComponent(id)}` : `/api/admin/reservas?id=${encodeURIComponent(id)}${pagada ? '&confirmarPagada=1' : ''}`, { method: 'DELETE' });
+      let res = await borrar(x.ids[0]);
+      for (const id of x.ids.slice(1)) if (res.ok) res = await borrar(id);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMsg({ ok: false, text: data.error || 'No se pudo eliminar la reserva.' });
+        setMsg({ ok: false, text: data.error || 'No se pudo eliminar.' });
+        datos.recargar();
         return;
       }
-      setMsg({ ok: true, text: 'Reserva eliminada.' });
+      setMsg({ ok: true, text: esIntento(x) ? 'Intento eliminado.' : 'Reserva eliminada.' });
       setEditando(false);
       datos.recargar();
     } catch {
@@ -188,28 +209,30 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
     }
   }
 
+  // Bajo el estado de un intento: cuántas veces probó y si al final reservó
+  const notaIntento = (x: Fila) => (esIntento(x) ? [x.ids.length > 1 ? `${x.ids.length} intentos` : '', x.despues ? `Reservó por ${x.despues}` : ''].filter(Boolean).join('. ') : '');
   const estado = (x: Fila) => (x.sit ? <span className={`chip ${ETIQUETA[x.sit].clase}`}>{ETIQUETA[x.sit].texto}</span> : <Chip canal={x.canal} />);
   const personasDe = (x: Fila) => x.pers;
 
   return (
     <>
-      <Cabecera titulo="Reservas" ayuda="Todas: las de la página y las de Airbnb, Booking u otros canales. Elige una para verla o editarla.">
+      <Cabecera titulo="Reservas" ayuda={vista.ayuda}>
         <button type="button" className="btn" onClick={datos.recargar}>Actualizar</button>
       </Cabecera>
 
       {datos.error && <div className="alert bad" role="alert"><b>{datos.error}</b></div>}
       {msg && !elegida && <div className={msg.ok ? 'msg-ok' : 'alert bad'} role="status">{msg.ok ? msg.text : <b>{msg.text}</b>}</div>}
 
-      <div className="seg" role="group" aria-label="Filtrar por estado">
+      <div className="seg" role="group" aria-label="Elegir lista">
         {FILTROS.map((fl) => (
-          <button key={fl.id} type="button" className={filtro === fl.id ? 'on' : ''} aria-pressed={filtro === fl.id} onClick={() => setFiltro(fl.id)}>
-            {fl.titulo}<i>{conteo[fl.id]}</i>
+          <button key={fl.id} type="button" className={filtro === fl.id ? 'on' : ''} aria-pressed={filtro === fl.id} onClick={() => { setFiltro(fl.id); setMsg(null); }}>
+            {fl.titulo}<i>{listas[fl.id].length}</i>
           </button>
         ))}
       </div>
 
       {lista.length === 0 ? (
-        <section className="panel"><div className="sub">No hay reservas en esta lista.</div></section>
+        <section className="panel"><div className="sub">{vista.vacio}</div></section>
       ) : (
         <div className="split">
           <section className="panel" style={{ padding: '8px 12px' }} aria-label="Lista de reservas">
@@ -221,7 +244,7 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
                 <tbody>
                   {lista.map((x) => (
                     <tr key={x.id} className={elegida?.id === x.id ? 'sel' : ''} onClick={() => elegir(x.id)} style={{ cursor: 'pointer' }}>
-                      <td>{estado(x)}</td>
+                      <td>{estado(x)}{notaIntento(x) && <small>{notaIntento(x)}</small>}</td>
                       <td>{rangoCorto(x.fecha_inicio, x.fecha_fin)}<small>{plural(x.noches, 'noche', 'noches')}</small></td>
                       <td>{nombreCabana(x.cabana_id)}</td>
                       <td>
@@ -255,13 +278,14 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
                   <span className="l1"><b>{x.nombre || 'Sin nombre'}</b><span className="tot">{x.total !== null ? fmtCLP(x.total) : etiquetaCanal(x.canal)}</span></span>
                   <small>{nombreCabana(x.cabana_id)}, {rangoCorto(x.fecha_inicio, x.fecha_fin)}{x.pers !== '—' ? `, ${x.pers}` : ''}</small>
                   <span>{estado(x)}</span>
+                  {notaIntento(x) && <small>{notaIntento(x)}</small>}
                 </button>
               ))}
             </div>
           </section>
 
           {elegida && (
-            <aside className="panel drawer" aria-label="Detalle de la reserva">
+            <aside className="panel drawer" aria-label="Detalle">
               {estado(elegida)}
                 <>
                   <h2 style={{ marginTop: 10 }}>{elegida.nombre || 'Sin nombre'}</h2>
@@ -291,6 +315,8 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
                           {elegida.web.estado === 'rechazada' && 'Rechazado por Flow'}
                           {elegida.web.estado === 'pendiente' && (est.clase === 'wait' ? `En curso: tiene ${retencionMinutos} minutos para pagar` : 'No se completó el pago')}
                         </dd>
+                        {elegida.ids.length > 1 && (<><dt>Intentos</dt><dd>{elegida.ids.length}, este es el último</dd></>)}
+                        {elegida.despues && (<><dt>Al final</dt><dd>Reservó por {elegida.despues}</dd></>)}
                         <dt>N.º de reserva</dt><dd>{elegida.id.slice(0, 8).toUpperCase()}</dd>
                         <dt>Creada</dt><dd>{fmtCreada(elegida.web.created_at)}</dd>
                       </dl>

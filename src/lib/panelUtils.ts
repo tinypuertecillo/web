@@ -220,14 +220,16 @@ export function cobradoWebMes(reservas: ReservaPanel[], hoy: string) {
 export type BarraLinea = {
   clave: string;
   cabana: string;
-  inicioCol: number; // columna desde 1 dentro de la ventana
-  span: number;
+  inicioCol: number; // medio día desde 1 dentro de la ventana (cada día son 2: mañana y tarde)
+  span: number; // largo en medios días
   clase: CanalClase | "wait";
   titulo: string;
   detalle: string;
 };
 
 // Barras de la línea de tiempo: la ventana son `dias` días desde `desde`. Las reservas en pago se dibujan aparte.
+// Cada barra va desde la tarde del día de llegada hasta la mañana del día de salida: así, el día en que uno sale
+// y otro llega queda partido en dos. Si la estadía sigue fuera de la ventana, la barra llega hasta el borde.
 export function barrasLinea(
   bloqueos: Bloqueo[],
   pagos: { reserva: ReservaPanel; minutos: number }[],
@@ -237,12 +239,10 @@ export function barrasLinea(
   const hastaExcl = sumarDias(desde, dias);
   const barras: BarraLinea[] = [];
   const agregar = (clave: string, cabana: string, ini: string, fin: string, clase: BarraLinea["clase"], titulo: string, detalle: (n: number) => string) => {
-    if (fin <= desde || ini >= hastaExcl) return;
-    const a = ini > desde ? ini : desde;
-    const z = fin < hastaExcl ? fin : hastaExcl;
-    const span = diasEntre(a, z);
-    if (span <= 0) return;
-    barras.push({ clave, cabana, inicioCol: diasEntre(desde, a) + 1, span, clase, titulo, detalle: detalle(diasEntre(ini, fin)) });
+    if (fin < desde || ini >= hastaExcl || fin <= ini) return;
+    const inicioCol = ini >= desde ? diasEntre(desde, ini) * 2 + 2 : 1;
+    const finCol = fin < hastaExcl ? diasEntre(desde, fin) * 2 + 2 : dias * 2 + 1;
+    barras.push({ clave, cabana, inicioCol, span: finCol - inicioCol, clase, titulo, detalle: detalle(diasEntre(ini, fin)) });
   };
   for (const b of bloqueos) {
     agregar(`b${b.id}`, b.cabana_id, b.fecha_inicio, b.fecha_fin, claseCanal(b.canal), b.huesped_nombre ? nombreCorto(b.huesped_nombre) : etiquetaCanal(b.canal), (n) => plural(n, "noche", "noches"));
@@ -251,4 +251,11 @@ export function barrasLinea(
     agregar(`p${p.reserva.id}`, p.reserva.cabana_id, p.reserva.fecha_inicio, p.reserva.fecha_fin, "wait", "En pago", () => `${p.minutos} min`);
   }
   return barras;
+}
+
+// Días (columna desde 1) en que un huésped sale y otro llega a la misma Tiny.
+export function diasDeCambio(barras: BarraLinea[], cabana: string): number[] {
+  const propias = barras.filter((b) => b.cabana === cabana);
+  const salidas = new Set(propias.map((b) => b.inicioCol + b.span));
+  return [...new Set(propias.filter((b) => b.inicioCol % 2 === 0 && salidas.has(b.inicioCol)).map((b) => b.inicioCol / 2))];
 }
