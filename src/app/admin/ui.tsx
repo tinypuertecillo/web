@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useSyncExternalStore } from 'react';
-import { CABANAS, diaSemanaCorto, etiquetaCanal, hoyChile, msDe, nombreMes, sumarDias, type BarraLinea, claseCanal } from '@/lib/panelUtils';
+import { CABANAS, diasDeCambio, diaSemanaCorto, etiquetaCanal, hoyChile, msDe, nombreMes, sumarDias, type BarraLinea, claseCanal } from '@/lib/panelUtils';
 
 export const fmtCLP = (n: number) => '$' + Math.round(Number(n)).toLocaleString('es-CL');
 
@@ -34,6 +34,7 @@ export function Leyenda() {
       <span><i className="dot" style={{ background: '#2d5a94' }} />Booking</span>
       <span><i className="dot" style={{ background: '#5b5f66' }} />Otro</span>
       <span><i className="dot" style={{ background: '#f6dcaa', border: '1.5px dashed #b87a21' }} />Pagando ahora</span>
+      <span><i className="dot" style={{ background: '#f8e3b8' }} />Sale uno y llega otro</span>
     </div>
   );
 }
@@ -78,12 +79,15 @@ export function LineaTiempo({ barras, desde, hoy }: { barras: BarraLinea[]; desd
           <React.Fragment key={c.id}>
             <div className="rl">{c.label}<small>Tiny House</small></div>
             <div className="lane">
+              {diasDeCambio(barras, c.id).map((dia) => (
+                <div key={`cambio${dia}`} className="cambio" style={{ gridColumn: `${dia * 2 - 1} / span 2`, gridRow: 1 }} title={`${Number(dias[dia - 1].slice(8, 10))} de ${nombreMes(dias[dia - 1])}: sale un huésped y llega otro`} />
+              ))}
               {barras
                 .filter((b) => b.cabana === c.id)
                 .map((b) => (
                   <div key={b.clave} className={`bar ${b.clase}`} style={{ gridColumn: `${b.inicioCol} / span ${b.span}`, gridRow: 1 }} title={`${b.titulo}, ${b.detalle}`}>
-                    <span>{b.titulo}</span>
-                    <small>{b.detalle}</small>
+                    {b.span > 1 && <span>{b.titulo}</span>}
+                    {b.span > 1 && <small>{b.detalle}</small>}
                   </div>
                 ))}
             </div>
