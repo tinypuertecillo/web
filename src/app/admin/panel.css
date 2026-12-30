@@ -145,7 +145,7 @@
 .adm .fig:first-child{border-top:0;padding-top:0}
 .adm .fig span{color:var(--mute);font-size:13px}
 .adm .fig strong{display:block;font:500 32px/1.15 var(--serif);margin-top:2px;font-variant-numeric:tabular-nums}
-.adm .tabbar{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 4px 12px}
+.adm .tabbar{display:grid;grid-template-columns:repeat(6,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 4px 12px}
 .adm .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--mute);text-decoration:none;min-height:48px;font-weight:600}
 .adm .tabbar a.on{color:var(--forest)}
 .adm .tabbar svg{width:22px;height:22px}
@@ -239,7 +239,7 @@
   .adm .main{padding-bottom:96px}
   .adm .side{flex:1 1 100%;flex-direction:row;align-items:center;padding:12px 16px}
   .adm .side .nav,.adm .side .side-foot{display:none}
-  .adm .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(10px + env(safe-area-inset-bottom))}
+  .adm .tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(10px + env(safe-area-inset-bottom))}
 }
 .adm .rcards{display:none}
 .adm .rcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;color:var(--ink);font:inherit}
@@ -430,3 +430,20 @@
 .adm .modal-ancho{grid-column:1 / -1}
 .adm .modal-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;border-top:1px solid var(--line);background:#faf8f2;flex-wrap:wrap}
 @media (max-width:560px){.adm .modal-cuerpo{grid-template-columns:minmax(0,1fr)}.adm .modal-fondo{padding:10px}}
+
+/* Cierre de reservas */
+.adm .marca{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:99px;flex:none}
+.adm .marca svg{width:14px;height:14px}
+.adm .marca.si{background:var(--sage);color:var(--forest)}
+.adm .marca.no{background:var(--amber-bg);color:var(--amber)}
+.adm .pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.adm .pasos li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start}
+.adm .pasos b{display:block;font-weight:600;line-height:24px}
+.adm .pasos div>span{display:block;color:var(--ink2);font-size:13.5px}
+.adm .modal.ancho{max-width:860px}
+.adm .modal-cuerpo.tres{gap:22px}
+.adm .grupo{border:0;padding:0;margin:0;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
+.adm .grupo legend{font-weight:700;font-size:15px;padding:0;margin-bottom:10px}
+@media (max-width:800px){.adm .grupo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.adm .tabbar button{font-size:10px}}
+@media (max-width:480px){.adm .kpi{padding:16px}.adm .kpi strong{font-size:25px}}
