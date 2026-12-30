@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { getFlowStatus } from "@/lib/flow";
 import { usarCodigo } from "@/lib/codigos";
 import { enviarAvisoDueno, enviarConfirmacionHuesped } from "@/lib/correo";
+import { cruzarSiActivo } from "@/lib/ejecutarCruce";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,9 @@ export async function POST(req: NextRequest) {
           notas: `Reserva pagada vía Flow (orden ${commerceOrder})`,
         });
       }
+
+      // Cierra esas noches en Airbnb y Booking (después de responderle a Flow)
+      after(cruzarSiActivo);
 
       // Correos: el pago ya quedó registrado, así que un fallo de envío no cambia la respuesta a Flow.
       // Se espera el envío (en Vercel el proceso puede cortarse al responder) y cada uno falla por separado.

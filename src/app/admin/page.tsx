@@ -7,18 +7,22 @@ import { pagosEnCurso } from '@/lib/panelUtils';
 import './panel.css';
 import AjustesAdmin from './AjustesAdmin';
 import CalendarioAdmin from './CalendarioAdmin';
+import CanalesAdmin from './CanalesAdmin';
+import CierreAdmin from './CierreAdmin';
 import PreciosAdmin, { TEMAS, type TemaPrecios } from './PreciosAdmin';
 import ReservasAdmin from './ReservasAdmin';
 import Resumen from './Resumen';
 import { ICONOS, Cabecera } from './ui';
 import { useDatosPanel } from './useDatosPanel';
 
-type Seccion = 'resumen' | 'reservas' | 'calendario' | 'precios' | 'ajustes';
+type Seccion = 'resumen' | 'reservas' | 'calendario' | 'canales' | 'cierre' | 'precios' | 'ajustes';
 
 const SECCIONES: { id: Seccion; titulo: string }[] = [
   { id: 'resumen', titulo: 'Resumen' },
   { id: 'reservas', titulo: 'Reservas' },
   { id: 'calendario', titulo: 'Calendario' },
+  { id: 'canales', titulo: 'Canales' },
+  { id: 'cierre', titulo: 'Cierre' },
   { id: 'precios', titulo: 'Precios' },
   { id: 'ajustes', titulo: 'Ajustes' },
 ];
@@ -149,6 +153,8 @@ export default function AdminPage() {
           {seccion === 'resumen' && <Resumen datos={datos} irA={(s, t) => irA(s, t)} />}
           {seccion === 'reservas' && <ReservasAdmin datos={datos} />}
           {seccion === 'calendario' && <CalendarioAdmin datos={datos} />}
+          {seccion === 'canales' && <CanalesAdmin />}
+          {seccion === 'cierre' && <CierreAdmin />}
           {seccion === 'precios' && <PreciosAdmin tema={tema} setTema={(t) => irA('precios', t)} />}
           {seccion === 'ajustes' && (
             <>

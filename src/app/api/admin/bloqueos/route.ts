@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { isValidSessionToken, ADMIN_COOKIE_NAME } from "@/lib/adminAuth";
 import { esFechaValida } from "@/lib/pricingCore";
+import { cruzarSiActivo } from "@/lib/ejecutarCruce";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +126,7 @@ export async function POST(req: NextRequest) {
     if (faltaColumna(error.message)) return NextResponse.json({ error: AVISO_COLUMNAS }, { status: 500 });
     return NextResponse.json({ error: "No se pudo bloquear la fecha. Intenta de nuevo." }, { status: 500 });
   }
+  after(cruzarSiActivo);
   return NextResponse.json({ bloqueo: data });
 }
 
@@ -241,5 +243,6 @@ export async function PATCH(req: NextRequest) {
     console.error(`[admin/bloqueos] ${error.message}`);
     return NextResponse.json({ error: "No se pudo guardar el cambio" }, { status: 500 });
   }
+  after(cruzarSiActivo);
   return NextResponse.json({ bloqueo: data });
 }
