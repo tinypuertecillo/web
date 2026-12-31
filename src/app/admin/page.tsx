@@ -151,7 +151,7 @@ export default function AdminPage() {
 
         <main className="main">
           {seccion === 'resumen' && <Resumen datos={datos} irA={(s, t) => irA(s, t)} />}
-          {seccion === 'reservas' && <ReservasAdmin datos={datos} />}
+          {seccion === 'reservas' && <ReservasAdmin datos={datos} verCierre={() => irA('cierre')} />}
           {seccion === 'calendario' && <CalendarioAdmin datos={datos} />}
           {seccion === 'canales' && <CanalesAdmin />}
           {seccion === 'cierre' && <CierreAdmin />}

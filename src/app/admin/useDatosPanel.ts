@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import type { Cierre } from '@/lib/cierre';
 import type { Bloqueo, ReservaPanel } from '@/lib/panelUtils';
 
 export type CodigoResumen = { id: string; codigo: string; valido_hasta: string; usos: number; usos_max: number; activo: boolean };
@@ -10,6 +11,7 @@ export type DatosPanel = {
   reservas: ReservaPanel[];
   bloqueos: Bloqueo[];
   codigos: CodigoResumen[];
+  cierres: Cierre[];
   vigenteDesde: string;
   retencionMinutos: number;
   cargadoEn: number; // instante de la última carga (para calcular minutos restantes sin leer el reloj al dibujar)
@@ -20,7 +22,7 @@ export type DatosPanel = {
 
 type Cargado = Omit<DatosPanel, 'recargar' | 'cerrarSesion'>;
 
-const VACIO: Cargado = { estado: 'cargando', reservas: [], bloqueos: [], codigos: [], vigenteDesde: '', retencionMinutos: 20, cargadoEn: 0, error: '' };
+const VACIO: Cargado = { estado: 'cargando', reservas: [], bloqueos: [], codigos: [], cierres: [], vigenteDesde: '', retencionMinutos: 20, cargadoEn: 0, error: '' };
 
 async function leer(url: string) {
   const res = await fetch(url);
@@ -30,17 +32,19 @@ async function leer(url: string) {
 // Trae de una vez lo que necesitan el Resumen, Reservas y Calendario. Cada sección lo comparte y puede pedir una recarga.
 async function cargarTodo(): Promise<Cargado> {
   try {
-    const [b, r, c] = await Promise.all([leer('/api/admin/bloqueos'), leer('/api/admin/reservas'), leer('/api/admin/codigos')]);
+    const [b, r, c, z] = await Promise.all([leer('/api/admin/bloqueos'), leer('/api/admin/reservas'), leer('/api/admin/codigos'), leer('/api/admin/cierre')]);
     if (b.status === 401 || r.status === 401) return { ...VACIO, estado: 'sinSesion' };
     const errores: string[] = [];
     if (!b.ok) errores.push('las fechas bloqueadas');
     if (!r.ok) errores.push('las reservas');
+    if (!z.ok) errores.push('las reservas de Cierre');
     return {
       estado: 'listo',
       bloqueos: b.ok ? b.data.bloqueos || [] : [],
       reservas: r.ok ? r.data.reservas || [] : [],
       // Si la tabla de códigos todavía no existe responde 503: el Resumen simplemente no avisa de códigos.
       codigos: c.ok ? c.data.codigos || [] : [],
+      cierres: z.ok ? z.data.cierres || [] : [],
       vigenteDesde: r.ok ? r.data.pendienteVigenteDesde || '' : '',
       retencionMinutos: r.ok && typeof r.data.retencionMinutos === 'number' ? r.data.retencionMinutos : 20,
       cargadoEn: Date.now(),
