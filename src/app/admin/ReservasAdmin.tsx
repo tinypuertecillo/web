@@ -2,17 +2,19 @@
 
 import React, { useMemo, useState } from 'react';
 import { dentroDeRetencion, etiquetaCanal, fechaCompleta, msDe, nombreCabana, plural, rangoCorto, type Bloqueo, type CabanaId, type ReservaPanel } from '@/lib/panelUtils';
+import type { Cierre } from '@/lib/cierre';
 import type { DatosPanel } from './useDatosPanel';
 import { Cabecera, Chip, fmtCLP } from './ui';
 
 type Situacion = 'pagada' | 'pendiente' | 'sin_pagar' | 'rechazada';
 type Filtro = 'reservas' | 'web' | 'otros' | 'intentos';
 
-// Una fila de la lista: reserva hecha en la web, o reserva manual (Airbnb, Booking, otro) que se ingresó en Calendario.
+// Una fila de la lista: reserva hecha en la web, reserva manual (Airbnb, Booking, otro) que se ingresó en Calendario, o una que solo está en Cierre.
 type Fila = {
   id: string;
-  ids: string[]; // registros que reúne la fila: uno, o todos los intentos de la misma persona por las mismas fechas
-  origen: 'web' | 'manual';
+  ids: string[]; // registros que reúne la fila: uno, los intentos de la misma persona, o las dos Tiny de una misma estadía
+  partes: ReservaPanel[]; // si reservó las dos Tiny en las mismas fechas: el pago de cada una
+  origen: 'web' | 'manual' | 'cierre';
   cabana_id: string;
   fecha_inicio: string;
   fecha_fin: string;
@@ -42,7 +44,7 @@ const ETIQUETA: Record<Situacion, { texto: string; clase: string }> = {
 const FILTROS: { id: Filtro; titulo: string; ayuda: string; vacio: string }[] = [
   { id: 'reservas', titulo: 'Reservas', ayuda: 'Solo las confirmadas: pagadas en la web, Airbnb, Booking y otros canales.', vacio: 'Todavía no hay reservas confirmadas.' },
   { id: 'web', titulo: 'Pagadas en la web', ayuda: 'Reservas hechas y pagadas en tu página.', vacio: 'Todavía no hay reservas pagadas en la web.' },
-  { id: 'otros', titulo: 'Airbnb, Booking y otros', ayuda: 'Las que ingresaste en Calendario.', vacio: 'No hay reservas de otros canales.' },
+  { id: 'otros', titulo: 'Airbnb, Booking y otros', ayuda: 'Las que ingresaste en Calendario o en Cierre.', vacio: 'No hay reservas de otros canales.' },
   { id: 'intentos', titulo: 'Intentos sin pagar', ayuda: 'No son reservas: personas que empezaron a pagar en la web y no terminaron. No ocupan fechas.', vacio: 'No hay intentos sin pagar.' },
 ];
 
@@ -68,6 +70,35 @@ function agruparIntentos(intentos: Fila[], confirmadas: Fila[]): Fila[] {
   }
   return grupos;
 }
+
+// Quien paga las dos Tiny para las mismas fechas hace dos pagos: se muestran como una sola reserva, con el total sumado.
+function unirTinys(pagadas: Fila[]): Fila[] {
+  const filas: Fila[] = [];
+  for (const x of pagadas) {
+    const i = filas.findIndex((y) => y.fecha_inicio === x.fecha_inicio && y.fecha_fin === x.fecha_fin && mismaPersona(x, y) && !!x.web && !!y.web && !(y.partes.length ? y.partes : [y.web]).some((p) => p.cabana_id === x.cabana_id));
+    if (i < 0) {
+      filas.push(x);
+      continue;
+    }
+    const y = filas[i];
+    const partes = [...(y.partes.length ? y.partes : [y.web!]), x.web!].sort((a, b) => a.cabana_id.localeCompare(b.cabana_id));
+    const suma = (c: 'adultos' | 'ninos' | 'bebes' | 'mascotas') => (partes.every((p) => p[c] == null) ? null : partes.reduce((t, p) => t + (p[c] ?? 0), 0));
+    const web: ReservaPanel = { ...partes[0], precio_total: partes.reduce((t, p) => t + p.precio_total, 0), adultos: suma('adultos'), ninos: suma('ninos'), bebes: suma('bebes'), mascotas: suma('mascotas') };
+    filas[i] = { ...y, id: partes[0].id, ids: partes.map((p) => p.id), partes, web, total: web.precio_total, pers: personas(web) };
+  }
+  return filas;
+}
+
+// Reservas que solo están en Cierre. Una misma Tiny no se arrienda dos veces en las mismas fechas: si ya hay una fila, es la misma reserva.
+function soloEnCierre(cierres: Cierre[], filas: Fila[]): Fila[] {
+  const yaEsta = (c: Cierre) => filas.some((x) => x.fecha_inicio === c.llegada && x.fecha_fin === c.salida && (c.cabana === 'ambas' || x.cabana_id === c.cabana || x.partes.some((p) => p.cabana_id === c.cabana)));
+  return cierres.filter((c) => c.situacion === 'vigente' && !yaEsta(c)).map((c) => ({
+    id: c.id, ids: [c.id], partes: [], origen: 'cierre', cabana_id: c.cabana, fecha_inicio: c.llegada, fecha_fin: c.salida, noches: nochesEntre(c.llegada, c.salida),
+    nombre: c.huesped, tel: null, email: null, canal: c.canal, notas: null, pers: '—', total: c.monto, raw: null, sit: null, web: null, despues: null,
+  }));
+}
+
+const cabanaDe = (x: Fila) => (x.cabana_id === 'ambas' ? 'Naciente y Poniente' : x.partes.length ? x.partes.map((p) => nombreCabana(p.cabana_id)).join(' y ') : nombreCabana(x.cabana_id));
 
 const fmtCreada = (iso: string) => {
   const d = new Date(iso);
@@ -102,8 +133,8 @@ function situacion(r: ReservaPanel, vigenteDesde: string): Situacion {
 const nochesEntre = (a: string, b: string) => Math.max(1, Math.round((msDe(b) - msDe(a)) / DIA));
 
 // Reservas confirmadas (pagadas en la web o ingresadas a mano) y, aparte, los intentos de pago que no terminaron.
-export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
-  const { reservas, bloqueos, vigenteDesde, retencionMinutos } = datos;
+export default function ReservasAdmin({ datos, verCierre }: { datos: DatosPanel; verCierre: () => void }) {
+  const { reservas, bloqueos, cierres, vigenteDesde, retencionMinutos } = datos;
   const [filtro, setFiltro] = useState<Filtro>('reservas');
   const [elegidaId, setElegidaId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -113,20 +144,20 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
 
   const listas = useMemo<Record<Filtro, Fila[]>>(() => {
     const web: Fila[] = reservas.map((r) => ({
-      id: r.id, ids: [r.id], origen: 'web', cabana_id: r.cabana_id, fecha_inicio: r.fecha_inicio, fecha_fin: r.fecha_fin, noches: r.noches,
+      id: r.id, ids: [r.id], partes: [], origen: 'web', cabana_id: r.cabana_id, fecha_inicio: r.fecha_inicio, fecha_fin: r.fecha_fin, noches: r.noches,
       nombre: r.huesped_nombre, tel: r.huesped_telefono, email: r.huesped_email, canal: 'web', notas: null, pers: personas(r), total: r.precio_total, raw: null, sit: situacion(r, vigenteDesde), web: r, despues: null,
     }));
     // Los bloqueos de canal "web" son el calendario de una reserva pagada: ya aparecen arriba
     const manual: Fila[] = bloqueos.filter((b: Bloqueo) => b.canal !== 'web').map((b) => ({
-      id: b.id, ids: [b.id], origen: 'manual', cabana_id: b.cabana_id, fecha_inicio: b.fecha_inicio, fecha_fin: b.fecha_fin, noches: nochesEntre(b.fecha_inicio, b.fecha_fin),
+      id: b.id, ids: [b.id], partes: [], origen: 'manual', cabana_id: b.cabana_id, fecha_inicio: b.fecha_inicio, fecha_fin: b.fecha_fin, noches: nochesEntre(b.fecha_inicio, b.fecha_fin),
       nombre: b.huesped_nombre, tel: b.huesped_telefono, email: b.huesped_email, canal: b.canal, notas: b.notas, pers: personasManual(b), total: b.precio_total ?? null, raw: b, sit: null, web: null, despues: null,
     }));
     const porFecha = (a: Fila, b: Fila) => b.fecha_inicio.localeCompare(a.fecha_inicio);
-    const pagadas = web.filter((x) => !esIntento(x)).sort(porFecha);
-    const otros = manual.sort(porFecha);
+    const pagadas = unirTinys(web.filter((x) => !esIntento(x))).sort(porFecha);
+    const otros = [...manual, ...soloEnCierre(cierres, [...pagadas, ...manual])].sort(porFecha);
     const confirmadas = [...pagadas, ...otros].sort(porFecha);
     return { reservas: confirmadas, web: pagadas, otros, intentos: agruparIntentos(web.filter(esIntento), confirmadas) };
-  }, [reservas, bloqueos, vigenteDesde]);
+  }, [reservas, bloqueos, cierres, vigenteDesde]);
 
   const vista = FILTROS.find((fl) => fl.id === filtro) ?? FILTROS[0];
   const lista = listas[filtro];
@@ -185,7 +216,7 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
     const quien = `${x.nombre || 'Sin nombre'} (${rangoCorto(x.fecha_inicio, x.fecha_fin)})`;
     const pagada = x.sit === 'pagada';
     const pregunta = pagada
-      ? `La reserva de ${quien} está PAGADA. Si la eliminas se borra del registro y sus fechas quedan libres, pero el pago no se devuelve solo. Esto no se puede deshacer. ¿Eliminarla?`
+      ? `La reserva de ${quien} está PAGADA${x.partes.length ? ` (${x.partes.length} pagos: ${cabanaDe(x)})` : ''}. Si la eliminas se borra del registro y sus fechas quedan libres, pero el pago no se devuelve solo. Esto no se puede deshacer. ¿Eliminarla?`
       : esIntento(x)
         ? `¿Eliminar ${x.ids.length === 1 ? 'el intento' : `los ${x.ids.length} intentos`} sin pagar de ${quien}? Esto no se puede deshacer.`
         : `¿Eliminar la reserva de ${quien}? Sus fechas quedarán libres. Esto no se puede deshacer.`;
@@ -246,7 +277,7 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
                     <tr key={x.id} className={elegida?.id === x.id ? 'sel' : ''} onClick={() => elegir(x.id)} style={{ cursor: 'pointer' }}>
                       <td>{estado(x)}{notaIntento(x) && <small>{notaIntento(x)}</small>}</td>
                       <td>{rangoCorto(x.fecha_inicio, x.fecha_fin)}<small>{plural(x.noches, 'noche', 'noches')}</small></td>
-                      <td>{nombreCabana(x.cabana_id)}</td>
+                      <td>{cabanaDe(x)}{x.partes.length > 0 && <small>{x.partes.length} pagos</small>}</td>
                       <td>
                         <button type="button" className="link" style={{ textDecoration: 'none', color: 'inherit', textAlign: 'left' }} onClick={() => elegir(x.id)} aria-label={`Ver el detalle de la reserva de ${x.nombre || 'sin nombre'}`}>
                           {x.nombre || 'Sin nombre'}
@@ -256,7 +287,7 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
                       <td>{personasDe(x)}</td>
                       <td className="num">{x.total !== null ? fmtCLP(x.total) : '—'}</td>
                       <td style={{ width: 80, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                        {x.sit !== 'pendiente' && (
+                        {x.sit !== 'pendiente' && x.origen !== 'cierre' && (
                           <>
                             <button type="button" className="icon-btn" title="Editar reserva" aria-label={`Editar la reserva de ${x.nombre || 'sin nombre'}`} onClick={(ev) => { ev.stopPropagation(); setElegidaId(x.id); empezarEdicion(x); }}>
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
@@ -276,7 +307,7 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
               {lista.map((x) => (
                 <button type="button" key={x.id} className={`rcard ${elegida?.id === x.id ? 'sel' : ''}`} onClick={() => elegir(x.id)}>
                   <span className="l1"><b>{x.nombre || 'Sin nombre'}</b><span className="tot">{x.total !== null ? fmtCLP(x.total) : etiquetaCanal(x.canal)}</span></span>
-                  <small>{nombreCabana(x.cabana_id)}, {rangoCorto(x.fecha_inicio, x.fecha_fin)}{x.pers !== '—' ? `, ${x.pers}` : ''}</small>
+                  <small>{cabanaDe(x)}, {rangoCorto(x.fecha_inicio, x.fecha_fin)}{x.pers !== '—' ? `, ${x.pers}` : ''}</small>
                   <span>{estado(x)}</span>
                   {notaIntento(x) && <small>{notaIntento(x)}</small>}
                 </button>
@@ -289,7 +320,7 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
               {estado(elegida)}
                 <>
                   <h2 style={{ marginTop: 10 }}>{elegida.nombre || 'Sin nombre'}</h2>
-                  <div style={{ color: 'var(--mute)', fontSize: 14 }}>Tiny House {nombreCabana(elegida.cabana_id)}, {plural(elegida.noches, 'noche', 'noches')}</div>
+                  <div style={{ color: 'var(--mute)', fontSize: 14 }}>Tiny House {cabanaDe(elegida)}, {plural(elegida.noches, 'noche', 'noches')}</div>
                   <hr />
                   <dl className="kv">
                     <dt>Llegada</dt><dd>{fechaCompleta(elegida.fecha_inicio).replace(/^./, (c) => c.toUpperCase())}</dd>
@@ -315,15 +346,24 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
                           {elegida.web.estado === 'rechazada' && 'Rechazado por Flow'}
                           {elegida.web.estado === 'pendiente' && (est.clase === 'wait' ? `En curso: tiene ${retencionMinutos} minutos para pagar` : 'No se completó el pago')}
                         </dd>
-                        {elegida.ids.length > 1 && (<><dt>Intentos</dt><dd>{elegida.ids.length}, este es el último</dd></>)}
+                        {elegida.partes.map((p) => (
+                          <React.Fragment key={p.id}><dt>{nombreCabana(p.cabana_id)}</dt><dd>{fmtCLP(p.precio_total)}, n.º {p.id.slice(0, 8).toUpperCase()}</dd></React.Fragment>
+                        ))}
+                        {esIntento(elegida) && elegida.ids.length > 1 && (<><dt>Intentos</dt><dd>{elegida.ids.length}, este es el último</dd></>)}
                         {elegida.despues && (<><dt>Al final</dt><dd>Reservó por {elegida.despues}</dd></>)}
-                        <dt>N.º de reserva</dt><dd>{elegida.id.slice(0, 8).toUpperCase()}</dd>
+                        {elegida.partes.length === 0 && (<><dt>N.º de reserva</dt><dd>{elegida.id.slice(0, 8).toUpperCase()}</dd></>)}
                         <dt>Creada</dt><dd>{fmtCreada(elegida.web.created_at)}</dd>
                       </dl>
                     </>
                   )}
                   {msg && <div className={msg.ok ? 'msg-ok' : 'msg-err'} role="status" style={{ marginTop: 12 }}>{msg.text}</div>}
-                  {!enCurso && (
+                  {elegida.origen === 'cierre' && (
+                    <>
+                      <hr />
+                      <button type="button" className="btn" onClick={verCierre}>Ver en Cierre</button>
+                    </>
+                  )}
+                  {!enCurso && elegida.origen !== 'cierre' && (
                     <>
                       <hr />
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -342,7 +382,7 @@ export default function ReservasAdmin({ datos }: { datos: DatosPanel }) {
                 <div className="modal-cab">
                   <div>
                     <h2 id="e-titulo">Editar reserva</h2>
-                    <div className="sub">{elegida.nombre || 'Sin nombre'}, Tiny House {nombreCabana(elegida.cabana_id)}</div>
+                    <div className="sub">{elegida.nombre || 'Sin nombre'}, Tiny House {cabanaDe(elegida)}</div>
                   </div>
                   <button type="button" className="icon-btn" aria-label="Cerrar" onClick={() => { setEditando(false); setMsg(null); }}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
